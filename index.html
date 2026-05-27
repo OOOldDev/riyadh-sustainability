@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>رياض مستدامة | منصة مبادرات الاستدامة البيئية</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4faf7;
+            color: #1c2e3a;
+            line-height: 1.5;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* header */
+        .hero {
+            background: linear-gradient(135deg, #0b5e4d 0%, #1e7a5c 100%);
+            color: white;
+            padding: 35px 0 35px;
+            border-radius: 0 0 40px 40px;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 i {
+            margin-left: 10px;
+            color: #c5f0a7;
+            font-size: 1.8rem;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* tab buttons */
+        .tab-bar {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            border: none;
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #1e7a5c;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn:not(.active) {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .tab-btn:not(.active):hover {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .tab-btn i {
+            font-size: 0.9rem;
+        }
+
+        /* pages */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* filters section */
+        .filters-section {
+            background: white;
+            margin-top: -25px;
+            border-radius: 28px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 18px 24px;
+            position: relative;
+            z-index: 5;
+            margin-bottom: 30px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: #eef6f3;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: #1a5e4a;
+            transition: 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: #1e7a5c;
+            color: white;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #eef6f3;
+            border-radius: 60px;
+            padding: 4px 15px;
+            gap: 8px;
+        }
+
+        .search-box i {
+            font-size: 0.85rem;
+            color: #1e7a5c;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            min-width: 200px;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+        }
+
+        /* initiatives grid */
+        .initiatives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 24px;
+            margin: 30px 0 50px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            transition: 0.25s;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e0ede8;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            background: #f0f7f4;
+            padding: 14px 18px 10px;
+            border-bottom: 3px solid #c7e9dc;
+        }
+
+        .card-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            display: inline-block;
+            background: #d9f0e8;
+            padding: 3px 10px;
+            border-radius: 40px;
+            color: #0b5e4d;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin: 10px 0 4px;
+            color: #1e3a2f;
+        }
+
+        .card-body {
+            padding: 14px 18px 18px;
+        }
+
+        .card-desc {
+            color: #3a5a4e;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+        }
+
+        .card-impact {
+            background: #f9fffcf;
+            padding: 10px;
+            border-radius: 18px;
+            margin: 8px 0 10px;
+            font-size: 0.85rem;
+            border-right: 3px solid #1e7a5c;
+        }
+
+        .entity {
+            font-size: 0.8rem;
+            color: #5f7e70;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .entity i {
+            font-size: 0.8rem;
+        }
+
+        .badge-green {
+            background: #e1f5ec;
+            color: #166b53;
+            padding: 3px 10px;
+            border-radius: 40px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-left: 5px;
+            margin-bottom: 5px;
+        }
+
+        /* Dashboard styles */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin: 30px 0 25px;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            border: 1px solid #d4ebe3;
+        }
+
+        .kpi-icon {
+            font-size: 1.6rem;
+            color: #1e7a5c;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0b5e4d;
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            color: #5a7c6e;
+            font-weight: 600;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e0ede8;
+        }
+
+        .chart-card h3 {
+            color: #1e3a2f;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .chart-card h3 i {
+            font-size: 0.9rem;
+            margin-left: 5px;
+        }
+
+        canvas {
+            max-height: 220px;
+            width: 100%;
+        }
+
+        .top-list-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+
+        .top-list-card h3 {
+            color: #1e3a2f;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .top-list-card h3 i {
+            font-size: 0.9rem;
+        }
+
+        .top-list {
+            list-style: none;
+        }
+
+        .top-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0ede8;
+            font-size: 0.85rem;
+        }
+
+        .top-list li span:first-child {
+            font-weight: 600;
+        }
+
+        .top-list li span:last-child {
+            background: #e1f5ec;
+            padding: 2px 10px;
+            border-radius: 40px;
+            color: #0b5e4d;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 28px;
+            padding: 25px;
+            position: relative;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            color: #1e7a5c;
+            margin-bottom: 8px;
+            font-size: 1.3rem;
+        }
+
+        .modal-content h2 i {
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: #1c3a2f;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbdcd6;
+            border-radius: 18px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .submit-btn {
+            background: #1e7a5c;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #8aa99d;
+        }
+
+        footer {
+            background: #0a2f26;
+            color: #cddfd9;
+            text-align: center;
+            padding: 25px 20px;
+            border-radius: 40px 40px 0 0;
+            margin-top: 40px;
+            font-size: 0.8rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px 20px;
+            background: white;
+            border-radius: 35px;
+        }
+
+        @media (max-width: 700px) {
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+            .filter-group {
+                flex-direction: column;
+            }
+            .kpi-value {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <div class="container">
+        <h1><i class="fas fa-seedling"></i> رياض مستدامة</h1>
+        <p>منصة تفاعلية لتوثيق مبادرات الاستدامة البيئية في مدينة الرياض</p>
+        <div class="tab-bar">
+            <button class="tab-btn active" data-page="home"><i class="fas fa-home"></i> المبادرات</button>
+            <button class="tab-btn" data-page="dashboard"><i class="fas fa-chart-line"></i> لوحة المؤشرات</button>
+            <button class="tab-btn" id="openModalFromTab"><i class="fas fa-plus-circle"></i> أضف مبادرة</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== الصفحة الرئيسية ==================== -->
+<div id="homePage" class="page active-page">
+    <div class="container">
+        <div class="filters-section">
+            <div class="filter-group">
+                <div class="filter-buttons" id="filterButtons">
+                    <button class="filter-btn active" data-filter="all">الكل</button>
+                    <button class="filter-btn" data-filter="حكومية">حكومية</button>
+                    <button class="filter-btn" data-filter="مجتمعية">مجتمعية</button>
+                    <button class="filter-btn" data-filter="شركات">شركات</button>
+                    <button class="filter-btn" data-filter="بنية تحتية">بنية تحتية</button>
+                    <button class="filter-btn" data-filter="تدوير">اقتصاد دائري</button>
+                </div>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="ابحث عن مبادرة...">
+                </div>
+            </div>
+        </div>
+        <div id="initiativesContainer" class="initiatives-grid"></div>
+    </div>
+</div>
+
+<!-- ==================== صفحة لوحة المؤشرات ==================== -->
+<div id="dashboardPage" class="page">
+    <div class="container">
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-leaf"></i></div><div class="kpi-value" id="totalInitiatives">0</div><div class="kpi-label">إجمالي المبادرات</div></div>
+            <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-building"></i></div><div class="kpi-value" id="totalEntities">0</div><div class="kpi-label">الجهات المساهمة</div></div>
+            <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-chart-pie"></i></div><div class="kpi-value" id="totalCategories">0</div><div class="kpi-label">فئات المبادرات</div></div>
+            <div class="kpi-card"><div class="kpi-icon"><i class="fas fa-trophy"></i></div><div class="kpi-value" id="topCategoryName">-</div><div class="kpi-label">الفئة الأكثر نشاطاً</div></div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-card"><h3><i class="fas fa-chart-bar"></i> توزيع المبادرات حسب الفئة</h3><canvas id="categoryChart" width="400" height="220"></canvas></div>
+            <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> أبرز 5 جهات مسؤولة</h3><canvas id="entitiesChart" width="400" height="220"></canvas></div>
+        </div>
+
+        <div class="top-list-card">
+            <h3><i class="fas fa-clock"></i> أحدث المبادرات المضافة</h3>
+            <ul class="top-list" id="latestInitiativesList"></ul>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== Modal إضافة مبادرة ==================== -->
+<div id="initiativeModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" id="closeModalBtn">&times;</span>
+        <h2><i class="fas fa-leaf"></i> إضافة مبادرة جديدة</h2>
+        <form id="addInitiativeForm">
+            <div class="form-group"><label>عنوان المبادرة *</label><input type="text" id="initTitle" required></div>
+            <div class="form-group"><label>الفئة *</label><select id="initCategory" required><option value="حكومية">حكومية</option><option value="مجتمعية">مجتمعية</option><option value="شركات">شركات / قطاع خاص</option><option value="بنية تحتية">بنية تحتية</option><option value="تدوير">اقتصاد دائري</option></select></div>
+            <div class="form-group"><label>الجهة المسؤولة *</label><input type="text" id="initEntity" required></div>
+            <div class="form-group"><label>الوصف *</label><textarea id="initDesc" required></textarea></div>
+            <div class="form-group"><label>الأثر البيئي *</label><textarea id="initImpact" required></textarea></div>
+            <div class="form-group"><label>وسوم (كلمات مفتاحية)</label><input type="text" id="initTags" placeholder="تشجير, طاقة متجددة"></div>
+            <button type="submit" class="submit-btn">نشر المبادرة</button>
+        </form>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p><i class="fas fa-handshake"></i> منصة تفاعلية مفتوحة – ساهم في توثيق جهود الاستدامة في الرياض</p>
+    </div>
+</footer>
+
+<script>
+    // ==================== البيانات الأساسية ====================
+    let initiativesData = [
+        { id: 1, title: "مشروع الرياض الخضراء", category: "حكومية", entity: "الهيئة الملكية", description: "زراعة 7.5 مليون شجرة في جميع أنحاء الرياض", impact: "تحسين جودة الهواء وخفض حرارة المدينة", tags: ["تشجير", "حدائق"] },
+        { id: 2, title: "حزام الرياض الأخضر", category: "بنية تحتية", entity: "أمانة الرياض", description: "تأهيل الميادين الرئيسية وإنشاء حدائق عامة", impact: "زيادة المساحات الخضراء وربطها بمسارات المشاة", tags: ["بنية تحتية", "حدائق"] },
+        { id: 3, title: "جمعية حفظ النعمة", category: "مجتمعية", entity: "جمعية حفظ الطعام", description: "الحد من هدر الطعام وتوزيع الفائض", impact: "توفير ملايين الوجبات وتقليل الانبعاثات", tags: ["طعام", "هدر"] },
+        { id: 4, title: "إعادة تدوير الإلكترونيات", category: "مجتمعية", entity: "مجموعة الفوزان - أرتقي", description: "تجديد الأجهزة الإلكترونية وإعادة استخدامها", impact: "تقليل النفايات الإلكترونية والحفاظ على الموارد", tags: ["إلكترونيات", "تدوير"] },
+        { id: 5, title: "تدوير البلاستيك", category: "شركات", entity: "شركة بيئة ريكافيري", description: "جمع البلاستيك من أحياء الرياض وإعادة تصنيعه", impact: "تحويل 20 طن بلاستيك شهرياً إلى مواد خام", tags: ["بلاستيك", "شركات"] }
+    ];
+    let nextId = 6;
+
+    // متغيرات الفلترة
+    let currentFilter = "all";
+    let currentSearch = "";
+
+    // متغيرات الرسوم البيانية
+    let categoryChart, entitiesChart;
+
+    // ==================== الوظائف المشتركة ====================
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem("riyadh_initiatives", JSON.stringify(initiativesData));
+    }
+
+    function loadFromLocalStorage() {
+        const stored = localStorage.getItem("riyadh_initiatives");
+        if (stored) {
+            try {
+                initiativesData = JSON.parse(stored);
+                nextId = Math.max(...initiativesData.map(i => i.id), 0) + 1;
+            } catch(e) {}
+        }
+    }
+
+    // ==================== الصفحة الرئيسية ====================
+    function renderCards() {
+        const container = document.getElementById("initiativesContainer");
+        if (!container) return;
+
+        let filtered = initiativesData.filter(init => {
+            if (currentFilter !== "all" && init.category !== currentFilter) return false;
+            if (currentSearch) {
+                const s = currentSearch.toLowerCase();
+                return init.title.toLowerCase().includes(s) ||
+                       init.entity.toLowerCase().includes(s) ||
+                       init.description.toLowerCase().includes(s) ||
+                       init.impact.toLowerCase().includes(s) ||
+                       init.tags.some(t => t.toLowerCase().includes(s));
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="no-results"><i class="fas fa-seedling"></i><br/>لا توجد مبادرات مطابقة للبحث<br>كن أول من يضيف مبادرة جديدة!</div>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(init => `
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-category">${escapeHtml(init.category)}</span>
+                    <div class="card-title">${escapeHtml(init.title)}</div>
+                </div>
+                <div class="card-body">
+                    <div class="card-desc">${escapeHtml(init.description)}</div>
+                    <div class="card-impact"><i class="fas fa-chart-line"></i> <strong>الأثر:</strong> ${escapeHtml(init.impact)}</div>
+                    <div class="entity"><i class="fas fa-user-check"></i> الجهة: ${escapeHtml(init.entity)}</div>
+                    <div>${init.tags.map(t => `<span class="badge-green">#${escapeHtml(t)}</span>`).join('')}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ==================== لوحة المؤشرات ====================
+    function updateDashboard() {
+        // تحديث بطاقات KPI
+        document.getElementById("totalInitiatives").innerText = initiativesData.length;
+        
+        const uniqueEntities = new Set(initiativesData.map(init => init.entity));
+        document.getElementById("totalEntities").innerText = uniqueEntities.size;
+        
+        const categoriesSet = new Set(initiativesData.map(init => init.category));
+        document.getElementById("totalCategories").innerText = categoriesSet.size;
+        
+        const catCount = {};
+        initiativesData.forEach(init => { catCount[init.category] = (catCount[init.category] || 0) + 1; });
+        let topCat = "-", maxCount = 0;
+        for (const [cat, count] of Object.entries(catCount)) {
+            if (count > maxCount) { maxCount = count; topCat = cat; }
+        }
+        document.getElementById("topCategoryName").innerText = topCat;
+        
+        // الرسم البياني الشريطي
+        const categoryLabels = Object.keys(catCount);
+        const categoryData = Object.values(catCount);
+        if (categoryChart) categoryChart.destroy();
+        const ctxCat = document.getElementById('categoryChart').getContext('2d');
+        categoryChart = new Chart(ctxCat, {
+            type: 'bar',
+            data: { labels: categoryLabels, datasets: [{ label: 'عدد المبادرات', data: categoryData, backgroundColor: '#1e7a5c', borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } } }
+        });
+        
+        // الرسم البياني الدائري - أبرز 5 جهات
+        const entityCount = {};
+        initiativesData.forEach(init => { entityCount[init.entity] = (entityCount[init.entity] || 0) + 1; });
+        const sortedEntities = Object.entries(entityCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const entityLabels = sortedEntities.map(e => e[0].length > 12 ? e[0].substring(0, 10) + '..' : e[0]);
+        const entityData = sortedEntities.map(e => e[1]);
+        if (entitiesChart) entitiesChart.destroy();
+        const ctxEnt = document.getElementById('entitiesChart').getContext('2d');
+        entitiesChart = new Chart(ctxEnt, {
+            type: 'pie',
+            data: { labels: entityLabels, datasets: [{ data: entityData, backgroundColor: ['#1e7a5c', '#3b9b7a', '#5bbd98', '#7fcfb0', '#a3e0c5'] }] },
+            options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 9 } } } } }
+        });
+        
+        // أحدث المبادرات
+        const latestList = document.getElementById("latestInitiativesList");
+        const latest5 = [...initiativesData].reverse().slice(0, 5);
+        latestList.innerHTML = latest5.map(init => `<li><span><i class="fas fa-seedling" style="font-size:0.7rem; margin-left:5px;"></i> ${escapeHtml(init.title)}</span><span>${escapeHtml(init.category)}</span></li>`).join('');
+    }
+
+    // ==================== إضافة مبادرة جديدة ====================
+    function addNewInitiative(e) {
+        e.preventDefault();
+        
+        const title = document.getElementById("initTitle").value.trim();
+        const category = document.getElementById("initCategory").value;
+        const entity = document.getElementById("initEntity").value.trim();
+        const desc = document.getElementById("initDesc").value.trim();
+        const impact = document.getElementById("initImpact").value.trim();
+        const tagsRaw = document.getElementById("initTags").value.trim();
+        
+        if (!title || !entity || !desc || !impact) {
+            alert("الرجاء تعبئة جميع الحقول المطلوبة (*)");
+            return;
+        }
+        
+        const tags = tagsRaw ? tagsRaw.split(",").map(t => t.trim()).filter(t => t) : ["مبادرة جديدة"];
+        
+        const newInitiative = {
+            id: nextId++,
+            title: title,
+            category: category,
+            entity: entity,
+            description: desc,
+            impact: impact,
+            tags: tags
+        };
+        
+        initiativesData.unshift(newInitiative);
+        saveToLocalStorage();
+        
+        // إعادة تعيين الفلاتر
+        currentFilter = "all";
+        currentSearch = "";
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            if (btn.dataset.filter === "all") btn.classList.add("active");
+            else btn.classList.remove("active");
+        });
+        const searchInput = document.getElementById("searchInput");
+        if (searchInput) searchInput.value = "";
+        
+        // تحديث كلا الصفحتين
+        renderCards();
+        updateDashboard();
+        
+        // إغلاق المودال وتفريغ النموذج
+        document.getElementById("initiativeModal").style.display = "none";
+        document.getElementById("addInitiativeForm").reset();
+        
+        alert("✅ تم إضافة المبادرة بنجاح!");
+    }
+
+    // ==================== إعدادات النافذة المنبثقة ====================
+    function setupModal() {
+        const modal = document.getElementById("initiativeModal");
+        const openBtn = document.getElementById("openModalFromTab");
+        const closeBtn = document.getElementById("closeModalBtn");
+        
+        openBtn.onclick = () => { modal.style.display = "flex"; };
+        closeBtn.onclick = () => { modal.style.display = "none"; };
+        window.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+        
+        document.getElementById("addInitiativeForm").addEventListener("submit", addNewInitiative);
+    }
+
+    // ==================== إعدادات الفلترة ====================
+    function setupFilters() {
+        const btns = document.querySelectorAll(".filter-btn");
+        btns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                btns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+                renderCards();
+            });
+        });
+        
+        const searchInput = document.getElementById("searchInput");
+        if (searchInput) {
+            searchInput.addEventListener("input", (e) => {
+                currentSearch = e.target.value.trim();
+                renderCards();
+            });
+        }
+    }
+
+    // ==================== التبديل بين الصفحات ====================
+    function setupTabs() {
+        const tabBtns = document.querySelectorAll(".tab-btn");
+        const pages = {
+            home: document.getElementById("homePage"),
+            dashboard: document.getElementById("dashboardPage")
+        };
+        
+        tabBtns.forEach(btn => {
+            if (btn.dataset.page) {
+                btn.addEventListener("click", () => {
+                    const pageId = btn.dataset.page;
+                    tabBtns.forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    
+                    Object.keys(pages).forEach(key => {
+                        pages[key].classList.remove("active-page");
+                    });
+                    pages[pageId].classList.add("active-page");
+                    
+                    // تحديث لوحة المؤشرات عند الانتقال إليها
+                    if (pageId === "dashboard") {
+                        updateDashboard();
+                    }
+                });
+            }
+        });
+    }
+
+    // ==================== التهيئة ====================
+    document.addEventListener("DOMContentLoaded", () => {
+        loadFromLocalStorage();
+        setupTabs();
+        setupModal();
+        setupFilters();
+        renderCards();
+        updateDashboard();
+    });
+</script>
+</body>
+</html>
